@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "status": "awaiting-upload",
+  "runtime": {
+    "renderer": "src/game/puppy.ts",
+    "reference": "本次提供的雨后街景中的折耳小狗",
+    "appearance": { "xiaobai": "灰白", "xiaojimao": "金色" }
+  },
+  "characters": {
+    "xiaobai": {
+      "displayName": "小白",
+      "source": null,
+      "sprite": null,
+      "requiredStates": ["idle", "walk", "quadruped", "interact"],
+      "layers": { "body": null, "hat": null, "top": null, "shoes": null }
+    },
+    "xiaojimao": {
+      "displayName": "小鸡毛",
+      "source": null,
+      "sprite": null,
+      "requiredStates": ["idle", "walk", "quadruped", "interact"],
+      "layers": { "body": null, "hat": null, "top": null, "shoes": null }
+    }
+  },
+  "notes": [
+    "正式接入前确认素材来源和使用范围",
+    "透明底素材和分层服装优先",
+    "当前运行版采用分层绘制，正式外部素材接入时保留角色 ID 和穿搭数据结构"
+  ]
+}

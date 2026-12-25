@@ -1,0 +1,890 @@
+@import './panels.css';
+@import './games.css';
+@import './workshops.css';
+:root {
+  font-family: 'Yuanti SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --ink: #50341f;
+  --soft: #78553a;
+  --sage: #43785e;
+  --strawberry: #cf5340;
+  --sun: #ffcf54;
+  --paper: #fff9e9;
+  --edge: #764c2f;
+  --line: #e5cca0;
+  --pressed: 0 3px 0 #ab7249, 0 6px 11px #52240d36;
+  --margin: clamp(14px, 2.25vmin, 30px);
+  --pad-top: max(var(--margin), env(safe-area-inset-top));
+  --pad-bottom: max(var(--margin), env(safe-area-inset-bottom));
+  --pad-left: max(var(--margin), env(safe-area-inset-left));
+  --pad-right: max(var(--margin), env(safe-area-inset-right));
+  color: var(--ink);
+  color-scheme: light;
+  font-weight: 600;
+  font-synthesis: weight;
+  -webkit-tap-highlight-color: transparent;
+  background: #f7dfaf;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+main,
+html {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  user-select: none;
+  -webkit-user-select: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 0;
+  padding: 0;
+  line-height: 1.25;
+  transition:
+    scale 0.16s ease,
+    translate 0.16s ease,
+    filter 0.16s ease;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #1684b4;
+  outline-offset: 4px;
+}
+button:disabled {
+  cursor: default;
+  filter: grayscale(0.5);
+  opacity: 0.6;
+}
+button:active:not(:disabled) {
+  scale: 0.96;
+  translate: 0 2px;
+}
+button img,
+.sticker {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+  :is(.primary, .secondary, .bubble, #tools button, #profile, .stamp-tile):hover:not(:disabled) {
+    translate: 0 -3px;
+  }
+}
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+svg {
+  display: block;
+}
+::selection {
+  background: #ffda74;
+}
+#game {
+  position: relative;
+  isolation: isolate;
+  touch-action: none;
+}
+#town,
+.hud,
+#markers,
+#curtain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#town {
+  outline: none;
+  display: block;
+  touch-action: none;
+}
+.hud,
+#markers {
+  pointer-events: none;
+}
+.hud button,
+#joystick,
+#markers button {
+  pointer-events: auto;
+}
+#curtain {
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: #fff5dbe8;
+  transition: opacity 0.28s ease;
+  opacity: 1;
+  font-size: 20px;
+  backdrop-filter: blur(8px);
+}
+#curtain.clear {
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: none;
+}
+#curtain img {
+  width: 54px;
+  animation: skip 0.5s ease-in-out alternate infinite;
+}
+#curtain.clear img {
+  animation: none;
+}
+@keyframes skip {
+  from {
+    transform: rotate(-15deg);
+  }
+  to {
+    transform: rotate(11deg) translateY(-8px);
+  }
+}
+
+/* Small paper tabs at the four edges keep the middle of the picture open. */
+#corner {
+  position: absolute;
+  left: var(--pad-left);
+  top: var(--pad-top);
+  --size: clamp(65px, 9vmin, 92px);
+}
+.status {
+  display: flex;
+  align-items: center;
+}
+#profile,
+.bubble,
+#tools button,
+.primary,
+#location,
+#task,
+.secondary {
+  border: 2px solid var(--edge);
+  background: var(--paper);
+  box-shadow:
+    var(--pressed),
+    inset 0 -4px #f2d9a5,
+    inset 0 3px white;
+}
+#profile {
+  position: relative;
+  z-index: 1;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  padding: 4px;
+}
+#avatar {
+  background: radial-gradient(ellipse at 40% 30%, #ffedac, #ffc861);
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  border: 1.5px solid #c68949;
+}
+.swap {
+  display: grid;
+  position: absolute;
+  bottom: -3%;
+  right: 0;
+  place-items: center;
+  border: 1.8px solid var(--ink);
+  border-radius: 50%;
+  width: 33%;
+  height: 33%;
+  background: #78a770;
+}
+.swap svg {
+  width: 86%;
+  fill: none;
+  stroke: white;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#location {
+  margin-left: calc(var(--size) * -0.53);
+  padding: 0 23px 3px calc(var(--size) * 0.68);
+  height: calc(var(--size) * 0.83);
+  border-radius: 8px 44px 44px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 4px;
+}
+#district {
+  font-size: clamp(17px, 2.2vmin, 22px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+}
+#tally {
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 800;
+}
+#petals {
+  display: flex;
+  gap: 3px;
+}
+#petals i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #eddbb9;
+  border: 1px solid #b88d5f;
+  box-shadow: inset 0 1px 2px #75462230;
+}
+#petals .found {
+  background: #ffbf2e;
+  border-color: #a46a24;
+  box-shadow: inset 1px 2px #fff2ab;
+}
+#task {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px 7px 9px;
+  border-radius: 22px;
+  font-weight: 800;
+  font-size: 14px;
+  margin: 12px 0 0 4px;
+}
+#task img {
+  width: 23px;
+}
+#tools {
+  position: absolute;
+  top: var(--pad-top);
+  right: var(--pad-right);
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 1.45vmin, 20px);
+  --size: clamp(56px, 7.65vmin, 80px);
+}
+#tools button,
+.bubble {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+}
+.bubble img,
+#tools img {
+  width: 74%;
+  margin-top: -12%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 0 #fff);
+}
+#tools b,
+.bubble b {
+  position: absolute;
+  bottom: -9%;
+  font-weight: 900;
+  letter-spacing: 0.035em;
+  font-size: clamp(13px, 1.62vmin, 17px);
+  color: #573722;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 5px #fff7df;
+  white-space: nowrap;
+  filter: drop-shadow(0 1px 0 #74411b8c);
+}
+#tools button.gear {
+  align-self: flex-start;
+  margin-top: 3px;
+  width: calc(0.73 * var(--size));
+  height: calc(0.73 * var(--size));
+}
+#tools .gear img {
+  width: 71%;
+  margin-top: -4%;
+}
+#actions {
+  --size: clamp(56px, 7.9vmin, 86px);
+  display: flex;
+  align-items: center;
+  gap: clamp(13px, 2.1vmin, 23px);
+  position: absolute;
+  bottom: calc(var(--pad-bottom) + 10px);
+  right: calc(var(--pad-right) + 5px);
+}
+.bubble.active {
+  background: #ffda70;
+}
+#action {
+  position: relative;
+  border-radius: 48px;
+  min-width: clamp(157px, 21.3vmin, 222px);
+  height: var(--size);
+  font-size: clamp(19px, 2.55vmin, 26px);
+  letter-spacing: 0.025em;
+  padding: 0 17px 3px calc(var(--size) * 0.94);
+}
+#action img {
+  position: absolute;
+  left: 4%;
+  top: 1%;
+  height: 84%;
+  rotate: -14deg;
+  filter: drop-shadow(1px 3px 0 #82411c22);
+}
+kbd {
+  border: 1.5px solid #9d6526;
+  background: #fff9df;
+  box-shadow: 0 2px #ac7229;
+  border-radius: 6px;
+  padding: 2px 5px;
+  font:
+    bold 13px/1.15 Arial,
+    sans-serif;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-weight: 900;
+  background: linear-gradient(#ffe684, #ffcb45);
+  border: 2px solid var(--ink);
+  box-shadow:
+    inset 0 3px #fff5bf,
+    inset 0 -4px #f7ac30,
+    0 3px 0 #a5662a,
+    0 6px 10px #61361729;
+  border-radius: 32px;
+  min-height: 45px;
+  padding: 10px 22px 12px;
+  color: #4d3013;
+}
+.secondary {
+  background: var(--paper);
+  box-shadow:
+    inset 0 -3px #efd5a9,
+    0 2px #b18655;
+  border-color: #95653f;
+}
+#joystick {
+  position: absolute;
+  left: calc(var(--pad-left) + 11px);
+  bottom: calc(var(--pad-bottom) + 8px);
+  width: clamp(105px, 15vmin, 158px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #fffbe3e6;
+  background: #70472245;
+  box-shadow:
+    0 2px 3px #522c183d,
+    inset 0 2px 8px #56361954;
+  touch-action: none;
+  backdrop-filter: blur(3px);
+  cursor: grab;
+}
+#joystick:active {
+  cursor: grabbing;
+}
+#knob {
+  position: absolute;
+  width: 47%;
+  aspect-ratio: 1;
+  left: 26.5%;
+  top: 26.5%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(#fffff5, #ffe7ad);
+  border: 2px solid #84532c;
+  box-shadow:
+    0 3px #95633a,
+    inset 0 -4px #f1d295,
+    0 5px 10px #59392144;
+  pointer-events: none;
+}
+#knob svg {
+  width: 66%;
+  fill: #bc864b;
+  rotate: -9deg;
+}
+#joystick button {
+  position: absolute;
+  width: 36%;
+  height: 28%;
+  display: grid;
+  place-items: center;
+}
+#joystick button:after {
+  content: '';
+  height: 39%;
+  aspect-ratio: 1;
+  background: #fffde8;
+  clip-path: polygon(50% 0, 100% 75%, 95% 100%, 50% 73%, 5% 100%, 0 75%);
+  filter: drop-shadow(0 1px #72391d);
+}
+[data-way='up'] {
+  left: 32%;
+  top: 0;
+}
+[data-way='down'] {
+  left: 32%;
+  bottom: 0;
+  rotate: 180deg;
+}
+[data-way='left'] {
+  left: -4%;
+  top: 36%;
+  rotate: -90deg;
+}
+[data-way='right'] {
+  right: -4%;
+  top: 36%;
+  rotate: 90deg;
+}
+
+.marker {
+  width: 45px;
+  height: 45px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: opacity 0.15s ease;
+}
+/* Markers are translated from the canvas origin. Scale just the inner paper, never the hit box. */
+.marker:active:not(:disabled) {
+  scale: 1;
+  translate: none;
+}
+.marker:active i {
+  scale: 0.93;
+}
+.marker i {
+  display: grid;
+  place-items: center;
+  font-style: normal;
+}
+.marker span {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  padding: 6px 13px;
+  border-radius: 24px;
+  border: 1.5px solid #714328;
+  background: #fffbe9;
+  font-size: 14px;
+  font-weight: 850;
+  box-shadow: 0 2px 2px #543a2544;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.16s;
+}
+.marker:hover,
+.marker:focus-visible {
+  z-index: 3;
+}
+.marker:hover span,
+.marker:focus-visible span {
+  opacity: 1;
+}
+.gate.close-by:not(:focus-visible) {
+  opacity: 0.36;
+}
+.gate.close-by:not(:focus-visible):hover {
+  opacity: 1;
+}
+.marker.underfoot:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none !important;
+}
+.spark i {
+  position: relative;
+  font:
+    900 26px/1 'Segoe UI Symbol',
+    sans-serif;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 4px #fffbe2;
+  color: #ffbb1d;
+  filter: drop-shadow(0 1px 1px #994407);
+  animation: twinkle 2.3s ease-in-out infinite;
+}
+.spark i:after {
+  content: '✦';
+  position: absolute;
+  font-size: 12px;
+  top: -3px;
+  right: -8px;
+  -webkit-text-stroke: 2px #fffbe2;
+}
+.spark.stamped i {
+  color: #53813d;
+  font-size: 20px;
+  animation: none;
+}
+.spark.stamped i:after {
+  content: none;
+}
+@keyframes twinkle {
+  50% {
+    transform: translateY(-3px) scale(0.9);
+  }
+}
+.gate i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff9dfe0;
+  box-shadow: 0 2px 4px #8039165e;
+  border: 2px solid #88582f;
+}
+.gate b {
+  border-right: 3px solid #875027;
+  border-top: 3px solid #875027;
+  width: 11px;
+  height: 11px;
+  transform: translateX(-2px) rotate(45deg);
+  border-radius: 1px;
+}
+.gate.left i {
+  rotate: 180deg;
+}
+.gate.up i {
+  rotate: -90deg;
+}
+.gate.down i {
+  rotate: 90deg;
+}
+.gate.left span {
+  left: 0;
+}
+.gate.right span {
+  right: 0;
+}
+.next-puddle i {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--sun);
+  border: 3px solid #fff;
+  color: #623f16;
+  font-weight: 900;
+  font-size: 23px;
+  animation: skip 0.5s alternate infinite;
+  box-shadow: 0 2px 6px #713e1d66;
+}
+.next-puddle.offscreen i {
+  animation: none;
+  font-size: 0;
+}
+.next-puddle.offscreen i:before {
+  content: '➜';
+  font-size: 24px;
+  transform: rotate(var(--direction));
+}
+
+#toast,
+#hint {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+  max-width: min(500px, 86vw);
+  font-size: 15px;
+  text-align: center;
+  line-height: 1.5;
+  border-radius: 26px;
+  box-shadow: 0 4px 12px #723e1636;
+}
+#hint {
+  bottom: calc(var(--pad-bottom) + 13px);
+  background: #fffbebed;
+  padding: 9px 19px;
+  border: 1.5px solid #bc8956;
+  color: #6e4829;
+}
+#recenter {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad-bottom) + 16px);
+  transform: translateX(-50%);
+  font-size: 15px;
+  white-space: nowrap;
+}
+#toast {
+  position: fixed;
+  z-index: 40;
+  top: max(15%, 110px);
+  background: #49301eea;
+  color: white;
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    transform 0.25s;
+  transform: translateY(-7px);
+  padding: 11px 20px;
+}
+#toast.visible {
+  opacity: 1;
+  transform: none;
+}
+#waterQuest {
+  position: absolute;
+  left: 50%;
+  top: var(--pad-top);
+  translate: -50% 0;
+  background: var(--paper);
+  border-radius: 23px;
+  border: 2px solid var(--ink);
+  box-shadow: var(--pressed);
+  padding: 12px 54px 14px 22px;
+}
+#waterQuest > div {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: 19px;
+}
+#waterCount {
+  color: #348599;
+  font-weight: 900;
+}
+#waterQuest p {
+  font-size: 13px;
+  margin-top: 2px;
+}
+#waterQuest button {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 38px;
+  height: 40px;
+  font-size: 25px;
+}
+#game.playing #tools,
+#game.playing #task,
+#game.playing #hint,
+#game.playing #dash {
+  display: none;
+}
+@media (max-width: 860px) {
+  #hint {
+    display: none;
+  }
+  #game.playing #corner {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  #hint:not([hidden]) {
+    display: block;
+    white-space: nowrap;
+    font-size: 13px;
+    bottom: calc(var(--pad-bottom) + 119px);
+    padding: 7px 12px;
+  }
+  #recenter {
+    bottom: calc(var(--pad-bottom) + 103px);
+    font-size: 14px;
+    min-height: 40px;
+  }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  #recenter {
+    left: 41%;
+    font-size: 13px;
+    padding-inline: 13px;
+    min-height: 37px;
+  }
+}
+@media (pointer: coarse), (max-width: 720px) {
+  kbd {
+    display: none;
+  }
+}
+@media (max-width: 620px), (max-height: 520px) {
+  :root {
+    --margin: 11px;
+  }
+  #corner {
+    --size: 56px;
+  }
+  #location {
+    padding-right: 13px;
+    gap: 3px;
+  }
+  #district {
+    font-size: 15px;
+  }
+  #petals i {
+    width: 8px;
+    height: 8px;
+  }
+  .meter {
+    gap: 4px;
+  }
+  #tally {
+    font-size: 10px;
+  }
+  #tools {
+    --size: 45px;
+    gap: 6px;
+  }
+  #tools button,
+  #action,
+  #location,
+  #profile,
+  #joystick,
+  #dash {
+    border-width: 1.6px;
+  }
+  #tools b,
+  .bubble b {
+    font-size: 11.5px;
+    bottom: -15%;
+    -webkit-text-stroke-width: 4px;
+  }
+  #actions {
+    --size: 49px;
+    right: var(--pad-right);
+    gap: 10px;
+    bottom: calc(var(--pad-bottom) + 9px);
+  }
+  #action {
+    min-width: 118px;
+    font-size: 17px;
+    padding-right: 14px;
+  }
+  #joystick {
+    width: 99px;
+    left: var(--pad-left);
+  }
+  #waterQuest {
+    white-space: nowrap;
+    padding: 8px 50px 9px 18px;
+  }
+  #waterQuest > div {
+    font-size: 16px;
+  }
+  #waterQuest p {
+    font-size: 12px;
+  }
+}
+@media (max-width: 515px) {
+  #tools {
+    --size: clamp(39px, 11.7vw, 52px);
+    align-items: start;
+  }
+  #tools .gear {
+    position: absolute;
+    right: 1px;
+    top: calc(var(--size) + 16px);
+  }
+  #corner {
+    --size: clamp(43px, 13.6vw, 66px);
+  }
+  #location {
+    padding-right: 10px;
+  }
+  #district {
+    font-size: clamp(12px, 3.6vw, 16px);
+  }
+  #petals {
+    gap: 2px;
+  }
+  #petals i {
+    width: 7px;
+    height: 7px;
+  }
+  #task {
+    max-width: 164px;
+    font-size: 12px;
+    padding: 4px 10px;
+  }
+  #toast {
+    width: max-content;
+    background: #55381fe8;
+  }
+  #waterQuest {
+    top: max(env(safe-area-inset-top), 8px);
+  }
+}
+@media (max-width: 365px) {
+  :root {
+    --margin: 8px;
+  }
+  #tools {
+    gap: 4px;
+  }
+  #actions {
+    gap: 7px;
+  }
+  #joystick {
+    width: 83px;
+  }
+  #action {
+    min-width: 105px;
+    font-size: 15px;
+  }
+}
+@media (max-height: 435px) {
+  #joystick {
+    width: 82px;
+    bottom: var(--pad-bottom);
+  }
+  #actions {
+    --size: 45px;
+  }
+  #corner {
+    --size: 48px;
+  }
+  #tools {
+    --size: 42px;
+    gap: 10px;
+  }
+  #toast {
+    top: 22%;
+  }
+}
+.calm *,
+.calm *:before,
+.calm *:after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

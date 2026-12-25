@@ -1,0 +1,22 @@
+{
+  "name": "puppy-dress-up",
+  "version": "0.1.0",
+  "license": "0BSD",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/standalone.mjs",
+    "test": "node tests/check.mjs",
+    "test:browser": "node tests/browser.cjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.1",
+    "typescript": "^5.7.2",
+    "vite": "^7.0.0"
+  }
+}

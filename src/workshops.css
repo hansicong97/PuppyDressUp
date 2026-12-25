@@ -1,0 +1,973 @@
+/* The left side of each illustration contains the shopkeeper and the playable counter. */
+dialog.workshop {
+  width: 100%;
+  height: 100%;
+  --panel: min(40vw, 510px);
+  --gutter: 5vw;
+}
+.workshop::backdrop {
+  background: #f8dca8;
+  backdrop-filter: none;
+}
+.workshop .page {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  overflow: hidden;
+  display: block;
+  border: none;
+  background: #f4c790;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+}
+.workshop .page-title {
+  position: absolute;
+  right: var(--pad-right);
+  top: var(--pad-top);
+  min-height: 0;
+  z-index: 4;
+}
+.workshop h2 {
+  clip-path: inset(100%);
+  position: absolute;
+  width: 1px;
+  overflow: hidden;
+}
+.inside,
+.shop-art {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.shop-art {
+  object-fit: cover;
+  object-position: 31% 53%;
+  pointer-events: none;
+}
+#counter {
+  position: absolute;
+  left: 6.8%;
+  width: 48%;
+  height: 33%;
+  top: 63%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  isolation: isolate;
+}
+#counter.drop-here {
+  outline: 3px dashed #fffce7;
+  background: #fff8af4d;
+  border-radius: 20px;
+}
+.held-item {
+  position: fixed;
+  width: clamp(50px, 8vmin, 96px);
+  height: auto;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  filter: drop-shadow(0 6px 6px #47221054);
+  z-index: 10;
+  pointer-events: none;
+}
+.instructions {
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--panel);
+  max-height: calc(100% - 90px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: clamp(20px, 3.6vmin, 36px);
+  border: 2.5px solid #714524;
+  border-radius: 30px;
+  background:
+    radial-gradient(#ebd19b60 0.8px, transparent 1px) 0 0/8px 8px,
+    var(--paper);
+  box-shadow:
+    inset 0 0 0 5px #fffdf6,
+    inset 0 0 0 7px #efd196,
+    0 6px #af7748,
+    0 8px #573821,
+    0 20px 35px #42210e4f;
+  text-align: center;
+}
+.work-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.work-title img {
+  width: 60px;
+  height: 52px;
+  object-fit: contain;
+  rotate: -8deg;
+}
+.work-title h3 {
+  font-size: clamp(21px, 3.3vmin, 31px);
+  letter-spacing: 0.06em;
+}
+.page .greeting {
+  color: var(--soft);
+  text-align: left;
+  line-height: 1.75;
+  padding: 14px 0 22px;
+  font-size: 16px;
+}
+.greeting b {
+  margin-right: 0.8em;
+  color: var(--sage);
+}
+.work-steps {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  background: #f1e2bd;
+  border-radius: 32px;
+  gap: 3px;
+}
+.work-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+  padding: 10px 2px;
+  white-space: nowrap;
+  color: #8c704d;
+  border-radius: 32px;
+  font-size: 15px;
+}
+.work-steps b {
+  height: 22px;
+  min-width: 22px;
+  line-height: 22px;
+  border-radius: 50%;
+  background: #fff8e5;
+}
+.work-steps .done {
+  color: #3d7455;
+  background: #dce9bd;
+}
+.work-steps .done b {
+  font-size: 0;
+}
+.work-steps .done b:after {
+  content: '✓';
+  font-weight: 800;
+  font-size: 14px;
+}
+.work-steps [aria-current] {
+  color: #613815;
+  background: #ffda6c;
+  box-shadow: 0 2px #cf9855;
+}
+.instructions .goal {
+  font-size: clamp(18px, 2.7vmin, 24px);
+  padding: 0;
+  margin: 0 0 19px;
+  line-height: 1.5;
+}
+.instructions #feedback {
+  min-height: 1.6em;
+}
+.instructions .primary {
+  min-width: 49%;
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.instructions .primary img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  rotate: -12deg;
+}
+.instructions .timing-bar {
+  margin: 34px auto 25px;
+}
+.instructions .timing-bar i {
+  border-radius: 5px;
+}
+
+/* Dough is manipulated in its own local coordinate system on the tabletop. */
+.baking-board {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2%;
+  filter: drop-shadow(0 5px 5px #7c43172e);
+}
+[data-pastry] {
+  position: relative;
+  touch-action: none;
+  width: 30%;
+  height: 90%;
+  display: grid;
+  place-items: center;
+}
+.baking-board [data-pastry]:disabled {
+  opacity: 1;
+  filter: none;
+}
+[data-pastry] span {
+  display: grid;
+  place-items: center;
+  width: 96%;
+  filter: drop-shadow(0 6px 0 #94542f57);
+}
+[data-pastry] img {
+  width: 100%;
+  height: 100%;
+  max-height: 74cqh;
+  object-fit: contain;
+}
+[data-pastry] i {
+  width: 114%;
+  display: none;
+  position: absolute;
+  top: var(--roll, 48%);
+  transform: translateY(-50%) rotate(-6deg);
+  filter: drop-shadow(0 5px 3px #4d291946);
+  pointer-events: none;
+}
+.rolling [data-pastry]:not(:disabled):is(:active, :focus-visible) i,
+.rolling [data-pastry]:first-child:not(:disabled) i {
+  display: block;
+}
+@media (hover: hover) {
+  .rolling [data-pastry]:not(:disabled):hover i {
+    display: block;
+  }
+}
+[data-pastry]:not(:disabled):after {
+  content: '';
+  position: absolute;
+  width: 14%;
+  height: 14%;
+  top: 6%;
+  right: 10%;
+  background: #fffdea;
+  box-shadow: 0 0 3px #fff2bb;
+  clip-path: polygon(50% 0, 64% 34%, 100% 51%, 65% 63%, 50% 100%, 35% 61%, 0 50%, 33% 36%);
+  animation: counterShine 1.45s ease-in-out infinite;
+}
+@keyframes counterShine {
+  50% {
+    scale: 0.58;
+    rotate: 15deg;
+  }
+}
+.tray {
+  background: #ba8e65;
+  border: 4px solid #664027;
+  border-radius: 9% / 17%;
+  height: 82%;
+  padding: 0 3%;
+  box-shadow:
+    inset 0 0 0 6px #dab38b,
+    inset 0 0 0 8px #785334,
+    inset 0 6px 16px 10px #3d211d6b,
+    0 6px #633d29;
+}
+.tray [data-pastry] span {
+  width: 94%;
+}
+.golden span {
+  animation: warmPastry 0.46s ease-out;
+}
+@keyframes warmPastry {
+  40% {
+    translate: 0 -13%;
+    rotate: 4deg;
+  }
+}
+.golden:before,
+.golden:after {
+  content: '';
+  position: absolute;
+  width: 12%;
+  height: 30%;
+  border-left: 3px solid #fffde5;
+  border-radius: 100%;
+  animation: steam 1.35s ease-in infinite;
+  top: 17%;
+  left: 43%;
+}
+.golden:after {
+  left: 61%;
+  animation-delay: -0.5s;
+}
+@keyframes steam {
+  0% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 0.9;
+  }
+  to {
+    translate: 12% -89%;
+    opacity: 0;
+  }
+}
+
+/* Arrangement and keepsake in the dressing room */
+.flower-note,
+.stem-box,
+.tie-box,
+.finish-row,
+.destinations {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.flower-note {
+  background: #f5e6c1;
+  padding: 8px;
+  border-radius: 16px;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.flower-note > div {
+  position: relative;
+  flex: 1;
+}
+.flower-note img,
+.flower-note div > b {
+  width: 100%;
+  height: 43px;
+  object-fit: contain;
+}
+.flower-note div > b {
+  display: block;
+  font-size: 29px;
+  line-height: 43px;
+  color: #ad7242;
+}
+.flower-note .used:after {
+  content: '✓';
+  position: absolute;
+  top: 0;
+  right: 6%;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  font-size: 14px;
+  background: var(--sage);
+  border-radius: 50%;
+  color: #fff;
+}
+.flower-note small,
+.stem-box small,
+.tie-box small {
+  display: block;
+  white-space: nowrap;
+}
+.stem-box button,
+.tie-box button {
+  padding: 8px 2px 6px;
+  border: 2px solid #b38651;
+  border-radius: 14px;
+  box-shadow: 0 3px #a46b40;
+  flex: 1;
+  background: #fff4cd;
+}
+.stem-box button,
+.postage-choices button {
+  touch-action: none;
+}
+.stem-box img,
+.tie-box img {
+  width: 89%;
+  height: clamp(46px, 8.6vmin, 82px);
+  object-fit: contain;
+}
+.finish-row {
+  margin-top: 18px;
+}
+[data-tie='1'] .bow img,
+button[data-tie='1'] img {
+  filter: hue-rotate(127deg) saturate(0.65);
+}
+[data-tie='2'] .bow img,
+button[data-tie='2'] img {
+  filter: hue-rotate(208deg) saturate(0.7);
+}
+.tie-box button[aria-pressed='true'],
+.destinations button[aria-pressed='true'] {
+  border-color: var(--sage);
+  box-shadow: 0 3px var(--sage);
+  background: #d9edbb;
+}
+.arrangement {
+  height: min(130cqh, 86cqw);
+  aspect-ratio: 1;
+  position: absolute;
+  bottom: 2%;
+  rotate: -12deg;
+  filter: drop-shadow(0 9px 4px #69361440);
+}
+.arrangement img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.arrangement > * {
+  position: absolute;
+}
+.arrangement .wrap {
+  inset: 29% 17% 0;
+  z-index: 1;
+}
+.arrangement .bloom {
+  width: 33%;
+  height: 52%;
+  transform-origin: 50% 98%;
+  z-index: 2;
+  filter: drop-shadow(0 3px 1px #52291736);
+}
+.arrangement .bloom-0 {
+  left: 27%;
+  bottom: 48%;
+  rotate: -12deg;
+}
+.arrangement .bloom-1 {
+  left: 38%;
+  bottom: 49%;
+  rotate: 16deg;
+}
+.arrangement .bloom-2 {
+  left: 26%;
+  bottom: 36%;
+  rotate: -36deg;
+}
+.arrangement .bloom-3 {
+  left: 38%;
+  bottom: 34%;
+  rotate: 36deg;
+}
+.arrangement .bow {
+  inset: 51% 33% 17%;
+  z-index: 3;
+  filter: drop-shadow(0 4px 3px #4b1d1342);
+}
+.arrangement.ready {
+  animation: warmPastry 0.6s;
+}
+.arrangement.in-vase {
+  height: auto;
+  width: min(26%, 20vh);
+  left: 8%;
+  bottom: 21%;
+  rotate: 0deg;
+  pointer-events: none;
+}
+.in-vase:before {
+  content: '';
+  position: absolute;
+  left: 31%;
+  width: 49%;
+  height: 8%;
+  bottom: -1%;
+  background: #632f183b;
+  border-radius: 50%;
+}
+.in-vase .wrap {
+  inset: 45% 15% 0;
+  z-index: 3;
+}
+.in-vase .bow {
+  inset: 46% 37% 31%;
+  z-index: 4;
+}
+
+/* Postage belongs to a letter from preparation through delivery. */
+.letter-paper {
+  position: relative;
+  background:
+    linear-gradient(#fff9e8, #ffeec9) padding-box,
+    repeating-linear-gradient(120deg, #cc5946 0 14px, #fff8e1 14px 28px, #78a9b6 28px 42px, #fff8e1 42px 56px)
+      border-box;
+  border: 6px solid transparent;
+  width: min(94%, 61em);
+  max-width: 620px;
+  padding: clamp(12px, 6cqh, 23px) clamp(14px, 4cqw, 33px);
+  border-radius: 7px;
+  box-shadow:
+    0 3px #af835c,
+    0 9px 15px #78381457;
+  rotate: -3deg;
+  color: var(--ink);
+}
+.letter-paper h4 {
+  font-size: clamp(16px, 3cqw, 24px);
+}
+.letter-paper p {
+  font-size: clamp(15px, 2.55cqw, 21px);
+  line-height: 1.65;
+  padding: 1cqh 0 3cqh;
+}
+.letter-paper small {
+  color: #3b6950;
+  font-size: clamp(14px, 2cqw, 17px);
+}
+.letter-paper #postage {
+  width: clamp(44px, 16cqw, 91px);
+  height: auto;
+  aspect-ratio: 1/1.06;
+}
+.letter-paper #postage:disabled {
+  opacity: 1;
+  filter: none;
+}
+.letter-paper #postage.sealed:after {
+  display: none;
+}
+.paw-print {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 4px double #b44129;
+  opacity: 0.95;
+  position: absolute;
+  bottom: -10%;
+  left: -46%;
+  width: 82%;
+  aspect-ratio: 1;
+  rotate: -25deg;
+  color: #b44129;
+  animation: sealPrint 0.25s ease-out;
+  container-type: inline-size;
+}
+.paw-print i {
+  border-radius: 55% 55% 43% 43%;
+  background: currentColor;
+  width: 45%;
+  height: 31%;
+  margin-top: 22%;
+}
+.paw-print:after {
+  position: absolute;
+  content: '';
+  width: 17%;
+  height: 25%;
+  background: currentColor;
+  border-radius: 50%;
+  top: 14%;
+  left: 42%;
+  box-shadow:
+    -24cqw 11cqw,
+    24cqw 11cqw;
+}
+@keyframes sealPrint {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+.workshop .postage-choices button {
+  width: 23%;
+  padding: 7px;
+}
+.workshop .postage-choices img {
+  display: block;
+  max-height: 9vh;
+  object-fit: contain;
+}
+.destinations {
+  margin: 18px 0;
+}
+.destinations button {
+  flex: 1;
+  border: 1.5px solid #ba8e5d;
+  border-radius: 20px;
+  background: #ffedc8;
+  padding: 9px 0;
+  box-shadow: 0 2px #b98a5c;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.kept-stamp {
+  margin-left: auto;
+  flex: none;
+  rotate: 8deg;
+  padding: 4px;
+  border: 2px dashed #c59251;
+  background: #fff7da;
+  border-radius: 6px;
+}
+.kept-stamp img {
+  display: block;
+  width: 46px;
+}
+.postcard .kept-stamp {
+  float: right;
+  margin: 0 0 5px 10px;
+}
+
+/* On wide screens the same spot on the illustrated stool stays visible. */
+@media (min-aspect-ratio: 13/8) {
+  .arrangement.in-vase {
+    left: calc(50vw - max(40.9vw, 72.68dvh));
+    bottom: calc(50dvh - max(4.55vw, 8.1dvh));
+    transform: translateX(-50%);
+  }
+}
+@media (min-aspect-ratio: 19/10) {
+  .shop-art {
+    object-position: 31% 33%;
+  }
+  #counter {
+    top: 68%;
+    height: 29%;
+  }
+  dialog.workshop {
+    --gutter: 9vw;
+  }
+}
+@media (max-aspect-ratio: 4/3) and (orientation: landscape) {
+  dialog.workshop {
+    --panel: 43vw;
+    --gutter: 3vw;
+  }
+  .shop-art {
+    object-position: 34% 50%;
+  }
+  #counter {
+    left: 2.8%;
+    width: 48%;
+  }
+}
+@media (orientation: portrait), (max-width: 710px) and (min-height: 535px) {
+  .inside {
+    height: 52%;
+  }
+  .shop-art {
+    object-position: 22% center;
+  }
+  #counter {
+    left: 6%;
+    width: 83%;
+    height: 32%;
+    top: 62%;
+  }
+  .shop-post #counter {
+    left: 5%;
+    width: 90%;
+  }
+  .instructions {
+    top: auto;
+    bottom: 0;
+    right: 0;
+    transform: none;
+    width: 100%;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    height: 50.5%;
+    max-height: none;
+    padding: 17px max(5vw, calc((100vw - 535px) / 2)) max(15px, env(safe-area-inset-bottom));
+    box-shadow:
+      inset 0 0 0 4px #fffdf6,
+      inset 0 0 0 5px #efca91,
+      0 -4px 13px #733b1b42;
+  }
+  .instructions .work-title {
+    justify-content: center;
+  }
+  .instructions .work-title img {
+    width: 38px;
+    height: 35px;
+  }
+  .instructions .work-title h3 {
+    font-size: 21px;
+  }
+  .page .greeting {
+    padding: 8px 0 14px;
+    font-size: 14px;
+  }
+  .work-steps {
+    margin-bottom: 14px;
+  }
+  .instructions .goal {
+    font-size: 18px;
+    margin-bottom: 13px;
+  }
+  .workshop .postage-choices img {
+    max-height: 5.5vh;
+  }
+  .instructions #feedback {
+    margin-top: 9px;
+    font-size: 14px;
+  }
+  .flower-note {
+    padding: 5px;
+    margin-bottom: 8px;
+  }
+  .flower-note img,
+  .flower-note div > b {
+    height: 31px;
+    line-height: 31px;
+  }
+  .stem-box img,
+  .tie-box img {
+    height: min(6vh, 58px);
+  }
+  .finish-row {
+    margin-top: 10px;
+  }
+  .stem-box button,
+  .tie-box button {
+    padding: 4px 2px;
+  }
+  .arrangement.in-vase {
+    width: 24%;
+    left: 4%;
+    bottom: 14%;
+  }
+}
+@media (max-height: 935px) and (orientation: portrait) {
+  :is(.shop-florist, .shop-post) .greeting {
+    display: none;
+  }
+  :is(.shop-florist, .shop-post) .work-steps {
+    margin-top: 9px;
+  }
+}
+@media (max-height: 815px) and (orientation: portrait),
+  (max-height: 658px) and (orientation: landscape),
+  (max-width: 780px) and (orientation: landscape) {
+  .page .greeting {
+    display: none;
+  }
+  .instructions .work-title img {
+    width: 38px;
+    height: 32px;
+  }
+  .work-title h3 {
+    font-size: 19px;
+  }
+  .work-steps {
+    margin: 10px 0;
+  }
+  .work-steps li {
+    font-size: 13px;
+    padding: 7px 1px;
+    gap: 4px;
+  }
+  .work-steps b {
+    height: 19px;
+    min-width: 19px;
+    line-height: 19px;
+  }
+  .instructions .goal {
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+  .flower-note {
+    padding: 4px;
+    margin-bottom: 7px;
+  }
+  .flower-note img,
+  .flower-note div > b {
+    height: 28px;
+    line-height: 28px;
+  }
+  .stem-box img,
+  .tie-box img {
+    height: 37px;
+  }
+  .finish-row,
+  .instructions #feedback {
+    margin-top: 9px;
+  }
+  .stem-box button,
+  .tie-box button {
+    padding: 3px 2px;
+  }
+  .instructions .primary img {
+    width: 23px;
+    height: 23px;
+  }
+  .instructions .primary {
+    padding: 7px 15px;
+    font-size: 15px;
+    min-height: 39px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .instructions {
+    padding-top: 13px;
+    height: 54%;
+  }
+  .inside {
+    height: 48%;
+  }
+  .instructions .work-title {
+    display: none;
+  }
+  .work-steps {
+    margin: 0 0 6px;
+  }
+  .instructions .goal {
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .shop-post .letter-paper {
+    width: 100%;
+    padding: 9px 12px;
+  }
+  .letter-paper p {
+    font-size: 14px;
+    line-height: 1.45;
+    padding-bottom: 3px;
+  }
+}
+@media (max-height: 625px) and (orientation: landscape), (max-width: 965px) and (orientation: landscape) {
+  dialog.workshop {
+    --panel: 44vw;
+    --gutter: 3.7vw;
+  }
+  .instructions {
+    max-height: calc(100% - 30px);
+    padding: 17px 20px;
+  }
+  #counter {
+    left: 3%;
+    width: 47%;
+  }
+  .instructions .work-title {
+    padding-right: 22px;
+  }
+  .letter-paper {
+    width: 96%;
+    padding: 10px 14px;
+    border-width: 4px;
+  }
+  .letter-paper p {
+    font-size: 14px;
+    line-height: 1.45;
+    padding-bottom: 6px;
+  }
+  .letter-paper h4 {
+    font-size: 16px;
+  }
+  .letter-paper small {
+    font-size: 13px;
+  }
+  .instructions #feedback {
+    font-size: 13px;
+  }
+  .stem-box,
+  .tie-box,
+  .finish-row,
+  .destinations {
+    gap: 6px;
+  }
+  .instructions .timing-bar {
+    height: 27px;
+    margin: 25px auto 17px;
+  }
+  .instructions .timing-bar b {
+    height: 36px;
+  }
+}
+@media (max-height: 400px) and (orientation: landscape), (max-width: 679px) and (orientation: landscape) {
+  dialog.workshop {
+    --panel: max(43vw, 258px);
+    --gutter: 3vw;
+  }
+  .workshop .page-title {
+    right: 8px;
+    top: 7px;
+  }
+  .instructions {
+    padding: 12px 14px;
+  }
+  .instructions .work-title {
+    display: none;
+  }
+  .work-steps {
+    margin: 2px 0 8px;
+    padding-right: 20px;
+  }
+  .work-steps li {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .instructions .goal {
+    font-size: 15px;
+    margin-bottom: 7px;
+  }
+  .destinations button {
+    font-size: 13px;
+  }
+  .shop-post #counter {
+    width: 46%;
+    height: 40%;
+    left: 3%;
+    top: 58%;
+  }
+  .letter-paper p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .letter-paper small {
+    font-size: 12px;
+  }
+  .letter-paper h4 {
+    font-size: 14px;
+  }
+  .letter-paper #postage {
+    width: 37px;
+    margin: 0 0 4px 5px;
+  }
+  .shop-post .letter-paper {
+    padding: 8px;
+    width: 100%;
+  }
+  .flower-note small,
+  .stem-box small,
+  .tie-box small {
+    font-size: 12px;
+  }
+  .instructions .primary {
+    min-width: 40%;
+    padding: 7px 10px;
+  }
+}
+@media (max-height: 350px) and (orientation: landscape), (max-height: 630px) and (orientation: portrait) {
+  .shop-florist .flower-note img,
+  .shop-florist .flower-note b {
+    display: none;
+  }
+  .shop-florist .flower-note .used:after {
+    right: -6px;
+    top: 0;
+    font-size: 10px;
+    width: 16px;
+    height: 16px;
+    line-height: 16px;
+  }
+  .shop-florist .work-steps {
+    margin-top: 0;
+  }
+  .shop-post .work-steps {
+    margin-top: 0;
+  }
+  .shop-post .destinations {
+    margin: 12px 0;
+  }
+  .instructions #feedback {
+    font-size: 13px;
+  }
+}
