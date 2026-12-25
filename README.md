@@ -65,6 +65,10 @@ npm run test:browser -- --served
 - 追加 `--all-stories` 会继续换装、回访，验证全部 40 段故事和刷新后的日记。追加 `--all-gates` 会双向走完 11 条街道。运行 `npm run test:browser -- --all-stories --all-gates` 检查完整离线版，末尾加 `--served` 检查网页部署版。
 - 需要截图可运行 `npm run test:browser -- --screenshots`，截图写入 `dist/checks/`。只检查移动、换装、触控、相册和存档可追加 `--controls-only`。手动看生产网页使用 `npm run preview`。
 
+### 发布网页版
+
+推送到 `main` 后，[GitHub Actions](./.github/workflows/pages.yml) 会安装依赖、运行测试并构建网页。检查通过后，GitHub Pages 会发布网页入口、脚本、样式和游戏用图。离线版和测试截图留在构建目录中。也可以在 [Actions 页面](https://github.com/hansicong97/PuppyDressUp/actions/workflows/pages.yml) 查看部署进度或手动重跑。
+
 ### 存档
 
 进度保存在浏览器 localStorage，相册保存在 IndexedDB。进入游戏会尝试读取同一来源下的旧版 v1、v2 进度，保留旧键。旧版只存过文字的留影会保留成日记记录。离线文件与不同网址之间不共享存档。移动文件、更换浏览器或清除网站数据可能使原记录不可见。重要照片请点「下载照片」。禁用存储时仍能试玩，相册仅在本次会话内有效。
